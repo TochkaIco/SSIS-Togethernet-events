@@ -98,12 +98,11 @@
                     </flux:text>
                 </flux:card>
 
-                <flux:card href="https://lan.ssis.nu/" class="flex flex-col transition-all duration-300 shadow-lg hover:-translate-y-1 hover:shadow-2xl staged-card" style="animation-delay: 500ms;">
+                <flux:card href="{{ route('events') . '?filterType=lan' }}" class="flex flex-col transition-all duration-300 shadow-lg hover:-translate-y-1 hover:shadow-2xl staged-card" style="animation-delay: 500ms;">
                     <flux:heading size="lg" icon="sparkles">{{ __('LAN') }}</flux:heading>
                     <flux:text class="mt-2 grow">
                         {{ __("From game tournaments to themed parties, there're always things happening at our LAN-events.") }}
                     </flux:text>
-                    <flux:button type="button" variant="ghost" size="sm" class="mt-2 md:mt-4 self-start cursor-pointer" icon="link">{{ __('Learn more') }}</flux:button>
                 </flux:card>
             </div>
         </div>
