@@ -79,7 +79,7 @@ test('lan event stores the seating layout selected from the row lengths', functi
         'title' => 'LAN Night',
         'description' => 'A LAN party',
         'event_type' => EventType::LAN->value,
-        'num_of_seats' => '20',
+        'num_of_seats' => '94',
         'paid_entry' => '0',
         'display_starts_at' => now()->subDay()->format('Y-m-d H:i:s'),
         'seat_booking_starts_at' => now()->format('Y-m-d H:i:s'),
@@ -110,6 +110,27 @@ test('lan event stores the seating layout selected from the row lengths', functi
         ->and($rows[0][0][1]['seat'])->toBe('A1-2')
         ->and(count($rows[0][0][0]))->toBe(1)
         ->and($rows[4][9][1]['seat'])->toBe('E10-2');
+});
+
+test('lan event seat count must match seating layout', function () {
+    $user = User::factory()->create();
+    $user->givePermissionTo('create articles');
+
+    $response = $this->actingAs($user)->post(route('admin.event.store'), [
+        'title' => 'LAN Mismatch',
+        'description' => 'Mismatch test',
+        'event_type' => EventType::LAN->value,
+        'num_of_seats' => '20', // mismatched expected 94
+        'paid_entry' => '0',
+        'display_starts_at' => now()->subDay()->format('Y-m-d H:i:s'),
+        'seat_booking_starts_at' => now()->format('Y-m-d H:i:s'),
+        'event_starts_at' => now()->addDay()->format('Y-m-d H:i:s'),
+        'event_ends_at' => now()->addDays(2)->format('Y-m-d H:i:s'),
+        'seating_rows' => ['9', '10', '8', '10', '10'],
+    ]);
+
+    $response->assertSessionHasErrors('num_of_seats');
+    $this->assertDatabaseMissing('events', ['title' => 'LAN Mismatch']);
 });
 
 test('non lan event does not store a seating layout', function () {
@@ -155,7 +176,7 @@ test('reseating a layout keeps the seat_location of participants whose seat stil
         'title' => $event->title,
         'description' => $event->description,
         'event_type' => EventType::LAN->value,
-        'num_of_seats' => '20',
+        'num_of_seats' => '100',
         'paid_entry' => '0',
         'display_starts_at' => now()->format('Y-m-d H:i:s'),
         'seat_booking_starts_at' => now()->format('Y-m-d H:i:s'),
@@ -224,6 +245,7 @@ test('lan event can be created with a seat booking start time', function () {
         'seat_booking_starts_at' => $seatBookingStart,
         'event_starts_at' => now()->addDay()->format('Y-m-d H:i:s'),
         'event_ends_at' => now()->addDays(2)->format('Y-m-d H:i:s'),
+        'seating_rows' => ['2', '2', '2', '2', '2'],
     ]);
 
     $response->assertRedirect(route('admin.events'));
@@ -282,6 +304,7 @@ test('lan event can be updated with a seat booking start time', function () {
         'seat_booking_starts_at' => $seatBookingStart,
         'event_starts_at' => now()->addDay()->format('Y-m-d H:i:s'),
         'event_ends_at' => now()->addDay()->addHours(2)->format('Y-m-d H:i:s'),
+        'seating_rows' => ['2', '2', '2', '2', '2'],
     ]);
 
     $response->assertSessionHasNoErrors();
