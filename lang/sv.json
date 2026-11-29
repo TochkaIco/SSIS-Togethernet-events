@@ -425,6 +425,7 @@
     "You cannot delete yourself.": "Du kan inte radera dig själv.",
     "Maintainers can grant Maintainer role.": "Maintainers kan ge Maintainer-rollen.",
     "Error": "Fel",
+    "Number of seats must equal the total seats calculated from seating rows (:seats).": "Antalet platser måste motsvara det totala antalet platser beräknat utifrån sittraderna (:seats).",
     "Only Super-Admins or Maintainers can grant Super-Admin role.": "Endast Super-Admins eller Maintainers kan ge Super-Admin-rollen.",
     "Only Super-Admins or Maintainers can grant Admin role.": "Endast Super-Admins eller Maintainers kan ge Admin-rollen.",
     "Only Admins can grant permission to delete users..": "Endast administratörer kan ge behörighet att radera användare.",

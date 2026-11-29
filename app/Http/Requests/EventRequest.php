@@ -50,6 +50,19 @@ class EventRequest extends FormRequest
                 Rule::requiredIf($this->event_type !== EventType::QR_TAG->value),
                 'integer',
                 'min:1',
+                function (string $attribute, $value, $fail) {
+                    if ($this->event_type === EventType::LAN->value) {
+                        $rowLengths = $this->input('seating_rows', []);
+                        $expectedSeats = array_sum($rowLengths) * 2;
+                        if ((int) $value !== $expectedSeats) {
+                            $fail(
+                                __('Number of seats must equal the total seats calculated from seating rows (:seats).', [
+                                    'seats' => $expectedSeats,
+                                ])
+                            );
+                        }
+                    }
+                },
             ],
 
             'paid_entry' => ['boolean'],
@@ -65,7 +78,12 @@ class EventRequest extends FormRequest
                 Rule::requiredIf($this->event_type === EventType::LAN->value),
                 'date',
             ],
-            'seating_rows' => ['sometimes', 'array', 'size:'.Event::SEATING_ROW_COUNT],
+            'seating_rows' => [
+                Rule::requiredIf($this->event_type === EventType::LAN->value),
+                'sometimes',
+                'array',
+                'size:'.Event::SEATING_ROW_COUNT,
+            ],
             'seating_rows.*' => ['integer', 'min:1', 'max:20'],
             'event_starts_at' => ['sometimes', 'required', 'date'],
             'event_ends_at' => [

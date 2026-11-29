@@ -12,6 +12,11 @@
     :name="$event->exists ? 'edit-event' : 'create-event'"
     class="max-w-2xl w-full"
 >
+    @php
+        if ($errors->any()) {
+            \Flux::toast($errors->first(), heading: __('Error'), variant: 'danger');
+        }
+    @endphp
     <flux:heading size="lg">
         {{ $event->exists ? __('Edit Event') : __('Create Event') }}
     </flux:heading>
