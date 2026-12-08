@@ -87,6 +87,13 @@
                                             </flux:sidebar.item>
                                         @endif
                                     @endcan
+                                    @can('manage donkenrun')
+                                        @if($event->event_type === \App\EventType::LAN)
+                                            <flux:sidebar.item :href="route('admin.event.show', ['event' => $event, 'tab' => 'donkenrun'])" :current="request('tab') === 'donkenrun'" wire:navigate>
+                                                {{ __('Donkenrun') }}
+                                            </flux:sidebar.item>
+                                        @endif
+                                    @endcan
                                     <flux:sidebar.item :href="route('admin.event.show', ['event' => $event, 'tab' => 'checklist'])" :current="request('tab') === 'checklist'" wire:navigate>
                                         {{ __('Checklist') }}
                                     </flux:sidebar.item>

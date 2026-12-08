@@ -26,6 +26,13 @@ use Spatie\Sluggable\SlugOptions;
  * @method static create(mixed[] $data)
  *
  * @property EventType $event_type
+ * @property Carbon $event_starts_at
+ * @property Carbon $event_ends_at
+ * @property Carbon $display_starts_at
+ * @property Carbon|null $seat_booking_starts_at
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
+ * @property ArrayObject<string, mixed>|null $seating_settings
  */
 #[Fillable([
     'title',
@@ -49,17 +56,6 @@ use Spatie\Sluggable\SlugOptions;
     'is_hidden_event',
 ])]
 #[RouteKey('slug')]
-/**
- * @property Carbon $event_starts_at
- * @property Carbon $event_ends_at
- * @property Carbon $display_starts_at
- * @property Carbon|null $seat_booking_starts_at
- */
-/**
- * @property Carbon $created_at
- * @property Carbon $updated_at
- * @property ArrayObject<string, mixed>|null $seating_settings
- */
 class Event extends Model
 {
     /** @use HasFactory<EventFactory> */
@@ -224,6 +220,14 @@ class Event extends Model
     public function kiosk(): HasOne
     {
         return $this->hasOne(EventKiosk::class, 'event_id');
+    }
+
+    /**
+     * @return HasOne<EventDonkenrun, $this>
+     */
+    public function donkenrun(): HasOne
+    {
+        return $this->hasOne(EventDonkenrun::class, 'event_id');
     }
 
     /**

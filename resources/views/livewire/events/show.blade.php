@@ -149,7 +149,84 @@
             </div>
         </div>
     </div>
+
+    @if($donkenrun)
+        <div class="mt-6 flex items-center justify-between">
+            <flux:navbar class="-mb-px hidden md:flex">
+                <flux:navbar.item wire:click="setTab('view')" :current="$tab === 'view'" class="cursor-pointer">
+                    {{ __('Event') }}
+                </flux:navbar.item>
+                <flux:navbar.item wire:click="setTab('donkenrun')" :current="$tab === 'donkenrun'" class="cursor-pointer">
+                    {{ __('Donkenrun') }}
+                </flux:navbar.item>
+            </flux:navbar>
+
+            <div class="block md:hidden w-full">
+                <flux:select wire:model.live="tab">
+                    <option value="view">{{ __('Event') }}</option>
+                    <option value="donkenrun">{{ __('Donkenrun') }}</option>
+                </flux:select>
+            </div>
+        </div>
+    @endif
+
     <div class="mt-6">
+        @if($tab === 'donkenrun' && $donkenrun)
+            <div class="space-y-6">
+                <flux:card class="transition-all duration-300 shadow-lg hover:-translate-y-1 hover:shadow-2xl">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                        <div class="flex items-center gap-2">
+                            <flux:icon.shopping-bag class="text-orange-500" />
+                            <flux:heading size="lg">{{ __('Donkenrun') }}</flux:heading>
+                        </div>
+
+                        <div class="flex flex-col md:flex-row md:space-x-3 space-y-3 md:space-y-0 text-sm">
+                            <flux:badge>{{ __('Starts at ') }}<span class="ml-2 text-orange-300">{{ $donkenrun->donkenrun_starts_at->format('M j, Y, H:i') }}</span></flux:badge>
+                            <flux:badge>{{ __('Ends at ') }}<span class="ml-2 text-orange-300">{{ $donkenrun->donkenrun_ends_at->format('M j, Y, H:i') }}</span></flux:badge>
+                        </div>
+                    </div>
+                </flux:card>
+
+                @php
+                    $donkenrunArticles = $donkenrun->articles->groupBy(fn ($article) => $article->category?->name ?? __('No category'));
+                @endphp
+
+                @forelse($donkenrunArticles as $categoryName => $articles)
+                    <div class="space-y-4">
+                        <h3 class="font-bold text-xl">{{ $categoryName }}</h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            @foreach($articles as $article)
+                                <div class="relative border-2 border-accent-content/5 rounded-lg p-4 h-44 flex flex-col justify-between overflow-hidden group transition-all duration-300 shadow-lg hover:-translate-y-1 hover:shadow-2xl">
+                                    @if($article->image_url)
+                                        <div class="absolute inset-0 z-0">
+                                            <img src="{{ $article->image_url }}" alt="{{ $article->name }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                                            <div class="absolute inset-0 bg-white/75 dark:bg-black/65"></div>
+                                        </div>
+                                    @elseif($article->image_path)
+                                        <div class="absolute inset-0 z-0">
+                                            <img src="{{ asset('storage/' . $article->image_path) }}" alt="{{ $article->name }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                                            <div class="absolute inset-0 bg-white/75 dark:bg-black/65"></div>
+                                        </div>
+                                    @endif
+
+                                    <div class="relative z-10 flex justify-between items-start gap-2 {{ $article->image_url || $article->image_path ? 'text-white' : '' }}">
+                                        <div class="min-w-0">
+                                            <h3 class="font-semibold text-lg truncate">{{ $article->name }}</h3>
+                                        </div>
+                                        <span class="font-bold text-xl shrink-0">{{ number_format($article->cost, decimals: 2) }} kr</span>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @empty
+                    <flux:callout variant="subtle" icon="information-circle">
+                        {{ __('No articles yet.') }}
+                    </flux:callout>
+                @endforelse
+            </div>
+        @else
         @if($event->image_path)
             <div class="rounded-lg overflow-hidden mb-6 transition-all duration-300 shadow-lg hover:-translate-y-1 hover:shadow-2xl">
                 <img src="{{ asset('storage/' . $event->image_path) }}" alt="{{ __('Image') }}" class="aspect-video w-full h-auto max-h-128 object-cover">
@@ -430,6 +507,7 @@
                     @endforeach
                 </div>
             </div>
+        @endif
         @endif
     </div>
     <flux:modal name="unregister-confirmation" class="min-w-[22rem]">

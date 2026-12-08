@@ -48,7 +48,7 @@ class UpdateEvent
 
             // If the start date is being updated, also update the title to match the new date
             if (! empty($attributes['event_starts_at'])) {
-                $eventStarts = $data['event_starts_at'] instanceof \Carbon\Carbon ? $data['event_starts_at'] : \Carbon\Carbon::parse($data['event_starts_at']);
+                $eventStarts = $data['event_starts_at'];
                 $newDate = $eventStarts->format('Y-m-d');
                 $oldDatePattern = 'QR-Tag '.\Carbon\Carbon::parse($event->event_starts_at)->format('Y-m-d');
 

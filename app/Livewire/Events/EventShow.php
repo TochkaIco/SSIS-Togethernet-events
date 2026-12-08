@@ -37,6 +37,19 @@ class EventShow extends Component
     public function mount(Event $event): void
     {
         $this->event = $event;
+
+        if ($this->tab === 'donkenrun' && ! $this->event->donkenrun) {
+            $this->tab = 'view';
+        }
+    }
+
+    public function setTab(string $tab): void
+    {
+        $this->tab = in_array($tab, ['view', 'donkenrun'], true) ? $tab : 'view';
+
+        if ($this->tab === 'donkenrun' && ! $this->event->donkenrun) {
+            $this->tab = 'view';
+        }
     }
 
     #[Computed]
@@ -344,6 +357,7 @@ class EventShow extends Component
 
         return view('livewire.events.show', [
             'event' => $this->event,
+            'donkenrun' => $this->event->donkenrun()->with('articles.category')->first(),
         ])
             ->title($this->event->title)
             ->layoutData([

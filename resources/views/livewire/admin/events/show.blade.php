@@ -109,6 +109,8 @@
             @endcan
         @elseif($tab === 'kiosk' && $event->event_type !== \App\EventType::QR_TAG)
             <livewire:admin.events.tabs.kiosk.kiosk :event="$event" :key="'kiosk-'.$event->id" />
+        @elseif($tab === 'donkenrun' && $event->event_type === \App\EventType::LAN)
+            <livewire:admin.events.tabs.donkenrun.donkenrun :event="$event" :key="'donkenrun-'.$event->id" />
         @elseif($tab === 'checklist')
             <livewire:admin.events.tabs.checklist :event="$event" :key="'checklist-'.$event->id" />
         @else
