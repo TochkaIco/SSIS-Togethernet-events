@@ -110,7 +110,7 @@ class Show extends Component
     {
         if (! auth()->user()->hasAnyRole(['admin', 'super-admin', 'maintainer'])) {
             abort(403);
-        } elseif (Carbon::parse($this->meeting->meeting_starts_at)->addMonths(3) > now()) {
+        } elseif (Carbon::parse($this->meeting->meeting_starts_at)->addMonths(3) < now()) {
             abort(403, 'This action is no longer available.');
         }
 
