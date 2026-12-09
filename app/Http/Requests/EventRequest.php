@@ -23,6 +23,20 @@ class EventRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $event = $this->route('event');
+
+        if ($event instanceof Event && ! $event->canEditCriticalFields()) {
+            $this->mergeIfMissing(collect([
+                'num_of_seats' => $event->num_of_seats,
+                'paid_entry' => $event->paid_entry,
+                'entry_fee' => $event->entry_fee,
+                'one_hour_periods' => $event->one_hour_periods,
+                'one_hour_periods_number' => $event->one_hour_periods_number,
+                'interval_length' => $event->interval_length,
+                'seating_rows' => $event->currentSeatingRowLengths(),
+            ])->filter(fn (mixed $value) => ! is_null($value))->all());
+        }
+
         $this->merge([
             // Converts "on" to true, and missing/null to false
             'paid_entry' => $this->boolean('paid_entry'),

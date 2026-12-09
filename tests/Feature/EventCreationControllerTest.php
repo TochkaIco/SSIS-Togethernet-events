@@ -343,6 +343,73 @@ test('qr tag event title updates when start date changes', function () {
     ]);
 });
 
+test('locked event can be updated with only the editable fields', function () {
+    $user = User::factory()->create();
+    $user->givePermissionTo('create articles');
+    $user->givePermissionTo('edit articles');
+
+    $event = Event::factory()->create([
+        'num_of_seats' => 20,
+        'paid_entry' => true,
+        'entry_fee' => 100,
+    ]);
+    EventUser::factory()->create(['event_id' => $event->id]);
+
+    $originalStartsAt = $event->event_starts_at->toDateTimeString();
+    $originalEndsAt = $event->event_ends_at->toDateTimeString();
+
+    // The locked fields (num_of_seats, paid_entry, entry_fee, event_starts_at, ...)
+    // are disabled in the form and therefore not part of the submission.
+    $response = $this->actingAs($user)->patch(route('admin.event.update', $event), [
+        'title' => 'Updated Locked Event',
+        'description' => 'Only the editable fields were changed.',
+        'event_type' => EventType::KARAOKE->value,
+        'display_starts_at' => now()->format('Y-m-d H:i:s'),
+    ]);
+
+    $response->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('events', [
+        'id' => $event->id,
+        'title' => 'Updated Locked Event',
+        'num_of_seats' => 20,
+        'paid_entry' => true,
+        'entry_fee' => 100,
+    ]);
+
+    $event->refresh();
+    expect($event->event_starts_at->toDateTimeString())->toBe($originalStartsAt)
+        ->and($event->event_ends_at->toDateTimeString())->toBe($originalEndsAt);
+});
+
+test('locked lan event can be updated with only the editable fields', function () {
+    $user = User::factory()->create();
+    $user->givePermissionTo('create articles');
+    $user->givePermissionTo('edit articles');
+
+    $event = Event::factory()->create([
+        'event_type' => EventType::LAN->value,
+        'seat_booking_starts_at' => now()->subHour(),
+        'seating_settings' => Event::makeSeatingSettings([2, 2, 2, 2, 2]),
+    ]);
+    EventUser::factory()->create(['event_id' => $event->id]);
+
+    $response = $this->actingAs($user)->patch(route('admin.event.update', $event), [
+        'title' => 'Updated Locked LAN',
+        'description' => 'Only the editable fields were changed.',
+        'event_type' => EventType::LAN->value,
+        'display_starts_at' => now()->format('Y-m-d H:i:s'),
+        'seat_booking_starts_at' => now()->format('Y-m-d H:i:s'),
+    ]);
+
+    $response->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('events', [
+        'id' => $event->id,
+        'title' => 'Updated Locked LAN',
+        'num_of_seats' => 20,
+    ]);
+    expect(count($event->refresh()->seatingRows()[0]))->toBe(2);
+});
+
 test('qr tag event can be updated with null seats', function () {
     $user = User::factory()->create();
     $user->givePermissionTo('create articles');
