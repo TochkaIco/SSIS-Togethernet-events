@@ -205,6 +205,6 @@
             @endforeach
         </div>
 
-        <flux:pagination :paginator="$logs" />
+        <flux:pagination :paginator="$logs" scroll-to />
     </div>
 </div>
