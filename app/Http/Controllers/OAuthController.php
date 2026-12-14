@@ -8,6 +8,7 @@ use App\Models\AppConfig;
 use App\Models\User;
 use App\Services\LdapService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Laravel\Socialite\Contracts\User as SocialiteUserContract;
@@ -20,8 +21,14 @@ class OAuthController extends Controller
         private readonly LdapService $ldapService
     ) {}
 
-    public function redirect(): RedirectResponse
+    public function redirect(Request $request): RedirectResponse
     {
+        $redirect = $request->query('redirect');
+
+        if (is_string($redirect) && $this->isSafeInternalUrl($redirect, $request)) {
+            $request->session()->put('url.intended', $redirect);
+        }
+
         $provider = AppConfig::get('active_auth_provider', 'google');
 
         if ($provider === 'elevkar') {
@@ -120,5 +127,16 @@ class OAuthController extends Controller
             ! User::where('email', $oauthUser->getEmail())->exists()) {
             abort(403);
         }
+    }
+
+    private function isSafeInternalUrl(string $url, Request $request): bool
+    {
+        if (str_starts_with($url, '/') && ! str_starts_with($url, '//')) {
+            return true;
+        }
+
+        $targetHost = parse_url($url, PHP_URL_HOST);
+
+        return is_string($targetHost) && hash_equals($request->getHost(), $targetHost);
     }
 }
