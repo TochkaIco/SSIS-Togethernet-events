@@ -30,7 +30,7 @@ test('a created user key can fetch the user profile from the api', function () {
     $this->withHeader('Authorization', 'Bearer '.$token->plainTextToken)
         ->getJson('/api/v1/user')
         ->assertOk()
-        ->assertJsonPath('id', $user->id);
+        ->assertJsonPath('name', $user->name);
 });
 
 test('user keys can only be granted abilities from the user catalog', function () {
