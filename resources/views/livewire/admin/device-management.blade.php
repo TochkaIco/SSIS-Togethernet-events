@@ -137,11 +137,11 @@
            "carbon_monoxide": 2,
            "sample_taken_at": "2026-12-09 15:00:37"
          }' \
-     {{ $baseUrl }}/api/v1/event-air-quality-data</code></pre>
+     {{ $baseUrl }}/api/v1/air-quality-data</code></pre>
 
         <flux:text class="mt-4 text-sm">{{ __('Example — read the current air quality state:') }}</flux:text>
         <pre class="mt-2 p-3 bg-zinc-900 text-zinc-100 rounded-lg text-xs font-mono overflow-x-auto leading-relaxed"><code>curl -H "Authorization: Bearer {device-key}" \
-     {{ $baseUrl }}/api/v1/event-air-quality-state</code></pre>
+     {{ $baseUrl }}/api/v1/air-quality-state</code></pre>
 
         @include('partials.api-response-codes')
     </div>

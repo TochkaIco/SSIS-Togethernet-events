@@ -8,12 +8,33 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('v1/user', function (Request $request) {
-    return $request->user();
+    return $request->user()->only([
+        'name', 'email', 'locale', 'class', 'last_activity_at', 'created_at', 'tos_accepted_at',
+    ]);
 })->middleware('auth:sanctum', 'ability:view-self', 'throttle:60,1');
 
-Route::get('v1/event-air-quality-state', function (Request $request) {})->middleware('auth:sanctum', 'ability:check-event-air-quality', 'throttle:60,1');
+Route::get('v1/air-quality-state', function (Request $request) {
+    $device = $request->user();
 
-Route::post('v1/event-air-quality-data', function (Request $request) {
+    if (! $device instanceof Device) {
+        abort(403, 'Only device API keys may post air quality data.');
+    }
+
+    $samples = AirQualitySample::where('created_at', '>', now()->subHour())->get();
+
+    if (! $samples->count()) {
+        return response()->json(status: 404);
+    }
+
+    return response()->json([
+        'temp' => round($samples->avg('temp'), 2),
+        'pressure' => round($samples->avg('pressure'), 2),
+        'carbon_dioxide' => round($samples->avg('carbon_dioxide'), 2),
+        'carbon_monoxide' => round($samples->avg('carbon_monoxide'), 2),
+    ], 200);
+})->middleware('auth:sanctum', 'ability:check-air-quality', 'throttle:40,1');
+
+Route::post('v1/air-quality-data', function (Request $request) {
     $device = $request->user();
 
     if (! $device instanceof Device) {
@@ -33,6 +54,8 @@ Route::post('v1/event-air-quality-data', function (Request $request) {
     ]);
 
     return response()->json(['created' => true], 201);
-})->middleware('auth:sanctum', 'ability:send-event-air-quality-data', 'throttle:60,1');
+})->middleware('auth:sanctum', 'ability:send-air-quality-data', 'throttle:60,1');
 
-Route::get('v1/get-member', function (Request $request) {})->middleware('auth:sanctum', 'ability:view-members', 'throttle:60,1');
+Route::get('v1/get-member', function (Request $request) {
+
+})->middleware('auth:sanctum', 'ability:view-members', 'throttle:60,1');

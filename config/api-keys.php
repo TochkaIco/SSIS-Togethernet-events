@@ -32,8 +32,8 @@ return [
     */
 
     'device_abilities' => [
-        'send-event-air-quality-data' => null,
-        'check-event-air-quality' => null,
+        'send-air-quality-data' => null,
+        'check-air-quality' => null,
         'view-members' => null,
     ],
 

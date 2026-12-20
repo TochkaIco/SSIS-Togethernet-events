@@ -125,7 +125,7 @@ test('an admin can create an api key for a device', function () {
         ->test(DeviceManagement::class)
         ->set('createKeyId', $device->id)
         ->set('createKeyName', 'gym-sensor-1')
-        ->set('createKeyAbilities', ['send-event-air-quality-data'])
+        ->set('createKeyAbilities', ['send-air-quality-data'])
         ->call('createKey')
         ->assertHasNoErrors();
 
@@ -146,7 +146,7 @@ test('an admin can create an api key with an expiry date', function () {
         ->test(DeviceManagement::class)
         ->set('createKeyId', $device->id)
         ->set('createKeyName', 'temp-sensor-key')
-        ->set('createKeyAbilities', ['send-event-air-quality-data'])
+        ->set('createKeyAbilities', ['send-air-quality-data'])
         ->set('createKeyExpiresAt', $expiry)
         ->call('createKey')
         ->assertHasNoErrors();
@@ -167,7 +167,7 @@ test('created device keys are visible on the admin page', function () {
     $first = Device::factory()->create();
     $second = Device::factory()->create();
 
-    $token = $second->createToken('gym-sensor-1', ['send-event-air-quality-data']);
+    $token = $second->createToken('gym-sensor-1', ['send-air-quality-data']);
 
     $tokens = Livewire::actingAs($admin)
         ->test(DeviceManagement::class)
@@ -185,10 +185,10 @@ test('a device key can send air quality data for the running event', function ()
     ]);
 
     $device = Device::factory()->create();
-    $token = $device->createToken('gym-sensor-1', ['send-event-air-quality-data']);
+    $token = $device->createToken('gym-sensor-1', ['send-air-quality-data']);
 
     $this->withHeader('Authorization', 'Bearer '.$token->plainTextToken)
-        ->postJson('/api/v1/event-air-quality-data', [
+        ->postJson('/api/v1/air-quality-data', [
             'temp' => 21.5,
             'pressure' => 1013,
             'carbon_dioxide' => 650,
@@ -204,12 +204,12 @@ test('a device key can send air quality data for the running event', function ()
 
 test('the device provided sample time is stored as given', function () {
     $device = Device::factory()->create();
-    $token = $device->createToken('gym-sensor-1', ['send-event-air-quality-data']);
+    $token = $device->createToken('gym-sensor-1', ['send-air-quality-data']);
 
     $sampleAt = now()->subMinutes(5)->format('Y-m-d H:i:s');
 
     $this->withHeader('Authorization', 'Bearer '.$token->plainTextToken)
-        ->postJson('/api/v1/event-air-quality-data', [
+        ->postJson('/api/v1/air-quality-data', [
             'temp' => 21.5,
             'pressure' => 1013,
             'carbon_dioxide' => 650,
@@ -223,10 +223,10 @@ test('the device provided sample time is stored as given', function () {
 
 test('samples without a timestamp are rejected', function () {
     $device = Device::factory()->create();
-    $token = $device->createToken('gym-sensor-1', ['send-event-air-quality-data']);
+    $token = $device->createToken('gym-sensor-1', ['send-air-quality-data']);
 
     $this->withHeader('Authorization', 'Bearer '.$token->plainTextToken)
-        ->postJson('/api/v1/event-air-quality-data', [
+        ->postJson('/api/v1/air-quality-data', [
             'temp' => 21.5,
             'pressure' => 1013,
             'carbon_dioxide' => 650,
@@ -239,10 +239,10 @@ test('samples without a timestamp are rejected', function () {
 
 test('a device key without the air quality ability is rejected', function () {
     $device = Device::factory()->create();
-    $token = $device->createToken('gym-sensor-1', ['check-event-air-quality']);
+    $token = $device->createToken('gym-sensor-1', ['check-air-quality']);
 
     $this->withHeader('Authorization', 'Bearer '.$token->plainTextToken)
-        ->postJson('/api/v1/event-air-quality-data', [
+        ->postJson('/api/v1/air-quality-data', [
             'temp' => 21.5,
             'pressure' => 1013,
             'carbon_dioxide' => 650,
@@ -256,7 +256,7 @@ test('a user key cannot send air quality data', function () {
     $token = $user->createToken('my-integration', ['view-self']);
 
     $this->withHeader('Authorization', 'Bearer '.$token->plainTextToken)
-        ->postJson('/api/v1/event-air-quality-data', [
+        ->postJson('/api/v1/air-quality-data', [
             'temp' => 21.5,
             'pressure' => 1013,
             'carbon_dioxide' => 650,
@@ -267,7 +267,7 @@ test('a user key cannot send air quality data', function () {
 
 test('a device key cannot access the user profile endpoint', function () {
     $device = Device::factory()->create();
-    $token = $device->createToken('gym-sensor-1', ['check-event-air-quality']);
+    $token = $device->createToken('gym-sensor-1', ['check-air-quality']);
 
     $this->withHeader('Authorization', 'Bearer '.$token->plainTextToken)
         ->getJson('/api/v1/user')
@@ -276,7 +276,7 @@ test('a device key cannot access the user profile endpoint', function () {
 
 test('unauthenticated api requests are rejected', function () {
     $this->getJson('/api/v1/user')->assertUnauthorized();
-    $this->postJson('/api/v1/event-air-quality-data', [])->assertUnauthorized();
+    $this->postJson('/api/v1/air-quality-data', [])->assertUnauthorized();
 });
 
 test('an admin cannot grant non-device abilities to a device key', function () {
@@ -300,7 +300,7 @@ test('an admin can delete a device and revoke its keys', function () {
     $admin->assignRole('admin');
 
     $device = Device::factory()->create();
-    $device->createToken('gym-sensor-1', ['send-event-air-quality-data']);
+    $device->createToken('gym-sensor-1', ['send-air-quality-data']);
 
     Livewire::actingAs($admin)
         ->test(DeviceManagement::class)
@@ -321,7 +321,7 @@ test('opening a device row shows the full device details in the modal', function
         'description' => 'Monitors the air quality in the gym',
         'room_name' => 'Gym',
     ]);
-    $token = $device->createToken('gym-sensor-1', ['send-event-air-quality-data']);
+    $token = $device->createToken('gym-sensor-1', ['send-air-quality-data']);
 
     $component = Livewire::actingAs($admin)->test(DeviceManagement::class);
     $component->call('deviceDetailsModal', $device->id);
@@ -349,9 +349,9 @@ test('opening the details of a missing device does not open the modal', function
 
 test('a malformed json body is rejected as if it were an empty payload', function () {
     $device = Device::factory()->create();
-    $token = $device->createToken('gym-sensor-1', ['send-event-air-quality-data']);
+    $token = $device->createToken('gym-sensor-1', ['send-air-quality-data']);
 
-    $this->call('POST', '/api/v1/event-air-quality-data', [], [], [], [
+    $this->call('POST', '/api/v1/air-quality-data', [], [], [], [
         'CONTENT_TYPE' => 'application/json',
         'HTTP_ACCEPT' => 'application/json',
         'HTTP_AUTHORIZATION' => 'Bearer '.$token->plainTextToken,
@@ -361,6 +361,6 @@ test('a malformed json body is rejected as if it were an empty payload', functio
 });
 
 test('a wrong http method is rejected with method not allowed', function () {
-    $this->getJson('/api/v1/event-air-quality-data')
+    $this->getJson('/api/v1/air-quality-data')
         ->assertMethodNotAllowed();
 });

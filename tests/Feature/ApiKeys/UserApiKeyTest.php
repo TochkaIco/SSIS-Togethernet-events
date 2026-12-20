@@ -50,7 +50,7 @@ test('user keys can only be granted abilities from the user catalog', function (
     Livewire::actingAs($admin)
         ->test(ApiKeys::class)
         ->set('createName', 'forged')
-        ->set('createAbilities', ['view-self', 'send-event-air-quality-data'])
+        ->set('createAbilities', ['view-self', 'send-air-quality-data'])
         ->call('createKey');
 
     $this->assertDatabaseMissing('personal_access_tokens', ['name' => 'forged']);
@@ -65,7 +65,7 @@ test('a regular user only sees the basic user catalog abilities', function () {
         ->viewData('abilities');
 
     expect($abilities)->toContain('view-self')
-        ->and($abilities)->not->toContain('send-event-air-quality-data');
+        ->and($abilities)->not->toContain('send-air-quality-data');
 });
 
 test('a user can revoke their own api key', function () {
