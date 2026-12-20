@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 use App\Models\AirQualitySample;
 use App\Models\Device;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('v1/user', function (Request $request) {
     return $request->user()->only([
-        'name', 'email', 'locale', 'class', 'last_activity_at', 'created_at', 'tos_accepted_at',
+        'name', 'email', 'locale', 'class', 'last_activity_at', 'created_at', 'updated_at', 'tos_accepted_at',
     ]);
 })->middleware('auth:sanctum', 'ability:view-self', 'throttle:60,1');
 
@@ -56,6 +57,27 @@ Route::post('v1/air-quality-data', function (Request $request) {
     return response()->json(['created' => true], 201);
 })->middleware('auth:sanctum', 'ability:send-air-quality-data', 'throttle:60,1');
 
-Route::get('v1/get-member', function (Request $request) {
+Route::post('v1/get-member', function (Request $request) {
+    if ($request['user_email']) {
+        $user = User::where('email', '=', $request['user_email'])->first();
+        if ($user !== null) {
+            return response()->json([$user->only([
+                'name', 'email', 'locale', 'class', 'last_activity_at', 'created_at', 'updated_at', 'tos_accepted_at',
+            ])], 200);
+        }
 
+        return response()->json([], 200);
+    }
+    if ($request['user_name']) {
+        $user = User::where('name', '=', $request['user_name'])->first();
+        if ($user !== null) {
+            return response()->json([$user->only([
+                'name', 'email', 'locale', 'class', 'last_activity_at', 'created_at', 'updated_at', 'tos_accepted_at',
+            ])], 200);
+        }
+
+        return response()->json([], 404);
+    }
+
+    return response()->json([], status: 422);
 })->middleware('auth:sanctum', 'ability:view-members', 'throttle:60,1');
