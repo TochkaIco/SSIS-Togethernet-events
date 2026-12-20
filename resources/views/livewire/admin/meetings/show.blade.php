@@ -40,7 +40,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         {{-- Meeting Attendance Stats --}}
-        <flux:card class="transition-all duration-300 shadow-lg hover:-translate-y-1 hover:shadow-2xl">
+        <flux:card>
             <h2 class="text-lg font-bold mb-4">{{ __('Attendance Overview') }}</h2>
 
             <div class="space-y-6">
@@ -107,7 +107,7 @@
         </flux:card>
 
         {{-- Class Distribution Chart --}}
-        <flux:card class="transition-all duration-300 shadow-lg hover:-translate-y-1 hover:shadow-2xl">
+        <flux:card>
             <h2 class="text-lg font-bold mb-4">{{ __('Attendee Class Breakdown') }}</h2>
             @if($this->stats['attended'] > 0)
                 <div
@@ -268,12 +268,9 @@
                 </div>
             </flux:card>
 
-            <flux:card class="bg-zinc-50 dark:bg-zinc-900 border-dashed">
-                <div class="flex items-center gap-3 text-sm text-zinc-600 dark:text-zinc-400">
-                    <flux:icon.information-circle variant="mini" class="size-5 shrink-0" />
-                    <p>{{ __('Only users with the "tog-member" role are shown in the attendance list.') }}</p>
-                </div>
-            </flux:card>
+            <flux:callout variant="subtle" icon="information-circle">
+                {{ __('Only users with the "tog-member" role are shown in the attendance list.') }}
+            </flux:callout>
         </div>
     </div>
 

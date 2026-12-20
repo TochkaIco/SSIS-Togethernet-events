@@ -32,7 +32,7 @@
         @else
             <!-- 1. Upcoming & Ongoing Events -->
             @foreach($upcomingEvents as $event)
-                <flux:card :key="'event-'.$event->id" class="relative max-w-3xl w-full h-min flex flex-col transition-all duration-300 shadow-lg hover:-translate-y-1 hover:shadow-2xl">
+                <flux:card :key="'event-'.$event->id" class="relative max-w-3xl w-full h-min flex flex-col">
                     <a href="{{ route('event.show', $event) }}" class="absolute inset-0 z-0">
                         <span class="sr-only">View {{ $event->title }}</span>
                     </a>
@@ -155,7 +155,7 @@
 
                 <!-- 3. Finished Events Loop -->
                 @foreach($pastEvents as $event)
-                    <flux:card :key="'event-'.$event->id" class="relative max-w-3xl w-full h-min flex flex-col transition-all duration-300 shadow-lg hover:-translate-y-1 hover:shadow-2xl opacity-50 grayscale">
+                    <flux:card :key="'event-'.$event->id" class="relative max-w-3xl w-full h-min flex flex-col opacity-50 grayscale">
                         <a href="{{ route('event.show', $event) }}" class="absolute inset-0 z-0">
                             <span class="sr-only">View {{ $event->title }}</span>
                         </a>

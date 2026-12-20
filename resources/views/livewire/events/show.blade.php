@@ -173,7 +173,7 @@
     <div class="mt-6">
         @if($tab === 'donkenrun' && $donkenrun)
             <div class="space-y-6">
-                <flux:card class="transition-all duration-300 shadow-lg hover:-translate-y-1 hover:shadow-2xl">
+                <div>
                     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                         <div class="flex items-center gap-2">
                             <flux:icon.shopping-bag class="text-orange-500" />
@@ -185,7 +185,7 @@
                             <flux:badge>{{ __('Ends at ') }}<span class="ml-2 text-orange-300">{{ $donkenrun->donkenrun_ends_at->format('M j, Y, H:i') }}</span></flux:badge>
                         </div>
                     </div>
-                </flux:card>
+                </div>
 
                 @php
                     $donkenrunArticles = $donkenrun->articles->groupBy(fn ($article) => $article->category?->name ?? __('No category'));
@@ -247,7 +247,7 @@
         @endif
 
         @if($event->description)
-            <flux:card class="mt-6 transition-all duration-300 shadow-lg hover:-translate-y-1 hover:shadow-2xl">
+            <flux:card class="mt-6">
                 <div class="prose prose-zinc dark:prose-invert max-w-none">
                     {!! $event->formattedDescription !!}
                 </div>
@@ -258,7 +258,7 @@
             <div class="mt-6 space-y-6">
                 {{-- User Game Info (only if registered) --}}
                 @if($this->registration && !$this->registration->in_waitinglist)
-                    <flux:card class="bg-orange-50 dark:bg-orange-950/20 border-orange-200 dark:border-orange-900 transition-all duration-300 shadow-lg hover:-translate-y-1 hover:shadow-2xl">
+                    <flux:card class="bg-orange-50 dark:bg-orange-950/20 border-orange-200 dark:border-orange-900">
                         <div class="flex flex-col lg:flex-row gap-6 md:gap-8 items-center lg:items-start">
                             <div class="flex-1 space-y-4 w-full">
                                 <div class="flex items-start gap-2">
@@ -338,20 +338,22 @@
                 @endif
 
                 {{-- Player Stats Card --}}
-                <div class="grid grid-cols-2 gap-4">
-                    <flux:card class="flex flex-col items-center justify-center md:py-8 transition-all duration-300 shadow-lg hover:-translate-y-1 hover:shadow-2xl">
-                        <flux:text size="lg" class="uppercase tracking-widest text-muted-foreground">{{ __('Active Players') }}</flux:text>
-                        <flux:text size="xl" class="font-bold text-orange-500 mt-2">{{ $event->qrTagActiveParticipantsCount() }}</flux:text>
-                    </flux:card>
-                    <flux:card class="flex flex-col items-center justify-center md:py-8 transition-all duration-300 shadow-lg hover:-translate-y-1 hover:shadow-2xl">
-                        <flux:text size="lg" class="uppercase tracking-widest text-muted-foreground">{{ __('Total Players') }}</flux:text>
-                        <flux:text size="xl" class="font-bold mt-2">{{ $event->participants()->count() }}</flux:text>
-                    </flux:card>
-                </div>
+                <flux:card>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="flex flex-col items-center justify-center md:py-8">
+                            <flux:text size="lg" class="uppercase tracking-widest text-muted-foreground">{{ __('Active Players') }}</flux:text>
+                            <flux:text size="xl" class="font-bold text-orange-500 mt-2">{{ $event->qrTagActiveParticipantsCount() }}</flux:text>
+                        </div>
+                        <div class="flex flex-col items-center justify-center md:py-8">
+                            <flux:text size="lg" class="uppercase tracking-widest text-muted-foreground">{{ __('Total Players') }}</flux:text>
+                            <flux:text size="xl" class="font-bold mt-2">{{ $event->participants()->count() }}</flux:text>
+                        </div>
+                    </div>
+                </flux:card>
 
                 {{-- Leaderboard --}}
                 @auth
-                    <flux:card class="transition-all duration-300 shadow-lg hover:-translate-y-1 hover:shadow-2xl">
+                    <flux:card>
                         <div class="flex items-center gap-2 mb-6">
                             <flux:icon.trophy class="text-orange-500" />
                             <flux:heading size="lg">{{ __('Top 5 Players') }}</flux:heading>
@@ -395,7 +397,7 @@
 
                 {{-- Game Logs --}}
                 @auth
-                    <flux:card class="p-0 sm:p-6 transition-all duration-300 shadow-lg hover:-translate-y-1 hover:shadow-2xl">
+                    <flux:card class="p-0 sm:p-6">
                         <flux:heading size="lg" class="m-4 sm:m-0 mb-4 sm:mb-6">{{ __('Game Log') }}</flux:heading>
                         <div class="divide-y divide-zinc-100 dark:divide-zinc-800">
                             @forelse($event->qrTagLogs()->with(['user', 'targetUser'])->take(60)->get() as $log)
@@ -498,12 +500,10 @@
                 <h3 class="font-bold text-xl mb-4">{{ __('Links') }}</h3>
                 <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach($event->links as $link)
-                        <flux:card :href="$link" class="transition-all duration-300 shadow-lg hover:-translate-y-1 hover:shadow-2xl hover:text-orange-300 min-w-0" size="sm">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <flux:icon.link class="size-4 text-zinc-400 shrink-0" />
-                                <span class="truncate text-sm font-medium min-w-0">{{ $link }}</span>
-                            </div>
-                        </flux:card>
+                        <a href="{{ $link }}" class="flex items-center gap-3 min-w-0 hover:text-orange-300">
+                            <flux:icon.link class="size-4 text-zinc-400 shrink-0" />
+                            <span class="truncate text-sm font-medium min-w-0">{{ $link }}</span>
+                        </a>
                     @endforeach
                 </div>
             </div>

@@ -199,23 +199,25 @@
     {{-- Bottom Statistics --}}
     <div class="space-y-4">
         <flux:heading>{{ __('Statistics') }}</flux:heading>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <flux:card class="flex flex-col gap-2">
-                <div class="flex items-center gap-3">
-                    <flux:icon.calendar variant="outline" class="size-6 text-zinc-400" />
-                    <span class="text-sm font-medium text-zinc-500 dark:text-zinc-400">{{ __('Collected This Year') }}</span>
+        <flux:card>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="flex flex-col gap-2">
+                    <div class="flex items-center gap-3">
+                        <flux:icon.calendar variant="outline" class="size-6 text-zinc-400" />
+                        <span class="text-sm font-medium text-zinc-500 dark:text-zinc-400">{{ __('Collected This Year') }}</span>
+                    </div>
+                    <div class="text-3xl mt-1 font-bold">{{ number_format($yearlySek, 2) }} kr</div>
                 </div>
-                <div class="text-3xl mt-1 font-bold">{{ number_format($yearlySek, 2) }} kr</div>
-            </flux:card>
 
-            <flux:card class="flex flex-col gap-2">
-                <div class="flex items-center gap-3">
-                    <flux:icon.arrow-path-rounded-square variant="outline" class="size-6 text-zinc-400" />
-                    <span class="text-sm font-medium text-zinc-500 dark:text-zinc-400">{{ __('Recycles This Year') }}</span>
+                <div class="flex flex-col gap-2">
+                    <div class="flex items-center gap-3">
+                        <flux:icon.arrow-path-rounded-square variant="outline" class="size-6 text-zinc-400" />
+                        <span class="text-sm font-medium text-zinc-500 dark:text-zinc-400">{{ __('Recycles This Year') }}</span>
+                    </div>
+                    <div class="text-3xl mt-1 font-bold">{{ $yearlyCount }}</div>
                 </div>
-                <div class="text-3xl mt-1 font-bold">{{ $yearlyCount }}</div>
-            </flux:card>
-        </div>
+            </div>
+        </flux:card>
     </div>
 
     {{-- Modals --}}
