@@ -70,6 +70,15 @@
                 />
             </div>
 
+            {{-- Room --}}
+            <flux:input
+                label="{{ __('Room') }}"
+                name="room_name"
+                data-test="room-field"
+                placeholder="{{ __('Which room is this event in? (optional)') }}"
+                :value="old('room_name', $event->room_name)"
+            />
+
             {{-- Event Type --}}
             <flux:field>
                 <flux:label>{{ __('Event Type') }} *</flux:label>

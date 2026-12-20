@@ -34,6 +34,7 @@ Artisan::command('app:make-superadmin {email}', function (string $email) {
 
 Schedule::command('app:anonymize-users')->daily()->at('01:00');
 Schedule::command('app:notify-tos-update')->daily()->at('01:10');
+Schedule::command('php artisan sanctum:prune-expired')->hourly();
 if (env('BACKUPS_ENABLED', false)) {
     Schedule::command('backup:clean')->daily()->at('02:00');
     Schedule::command('backup:run')->daily()->at('02:30');

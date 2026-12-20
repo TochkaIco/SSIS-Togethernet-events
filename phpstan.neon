@@ -24,5 +24,5 @@ parameters:
         -
             path: app/Models/Event.php
             identifier: function.alreadyNarrowedType
-        - message: '#Call to an undefined method (PHPUnit\\Framework\\TestCase|Pest\\PendingCalls\\TestCall)::(get|post|put|patch|delete|actingAs|actingAsGuest|withSession|visit|fill|click|press|assertSee|assertOk|assertRedirect|assertStatus|assertSessionHasNoErrors|browse|seed|assertDatabaseHas|assertDatabaseMissing|skipUnlessFortifyFeature)\(\)#'
+        - message: '#Call to an undefined method (PHPUnit\\Framework\\TestCase|Pest\\PendingCalls\\TestCall)::(get|post|put|patch|delete|actingAs|actingAsGuest|withSession|visit|fill|click|press|assertSee|assertOk|assertRedirect|assertStatus|assertSessionHasNoErrors|browse|seed|assertDatabaseHas|assertDatabaseMissing|skipUnlessFortifyFeature|withHeader|getJson|postJson|assertSame)\(\)#'
         - message: '#Access to an undefined property PHPUnit\\Framework\\TestCase::\$app#'

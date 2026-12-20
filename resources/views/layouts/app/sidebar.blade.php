@@ -125,6 +125,11 @@
                                     {{ __('Users') }}
                                 </flux:sidebar.item>
                             @endcan
+                            @can('manage api keys')
+                                <flux:sidebar.item icon="server" :href="route('admin.devices')" :current="request()->routeIs('admin.devices*')" wire:navigate>
+                                    {{ __('Devices & API Keys') }}
+                                </flux:sidebar.item>
+                            @endcan
                             @haspermission('configure pages')
                                 <flux:sidebar.item icon="wrench-screwdriver" :href="route('admin.app.config')" :current="request()->routeIs('admin.app.config*')" wire:navigate>
                                     {{ __('Configuration') }}

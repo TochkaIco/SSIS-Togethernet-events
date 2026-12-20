@@ -30,6 +30,29 @@ test('event can be created through controller', function () {
     ]);
 });
 
+test('event can be created with a room', function () {
+    $user = User::factory()->create();
+    $user->givePermissionTo('create articles');
+
+    $response = $this->actingAs($user)->post(route('admin.event.store'), [
+        'title' => 'Classroom Event',
+        'room_name' => '101',
+        'description' => 'Held in room 101',
+        'event_type' => EventType::KARAOKE->value,
+        'num_of_seats' => '20',
+        'paid_entry' => '0',
+        'display_starts_at' => now()->format('Y-m-d H:i:s'),
+        'event_starts_at' => now()->addDay()->format('Y-m-d H:i:s'),
+        'event_ends_at' => now()->addDay()->addHours(2)->format('Y-m-d H:i:s'),
+    ]);
+
+    $response->assertRedirect(route('admin.events'));
+    $this->assertDatabaseHas('events', [
+        'title' => 'Classroom Event',
+        'room_name' => '101',
+    ]);
+});
+
 test('qr tag event can be created without seats, title and description', function () {
     $user = User::factory()->create();
     $user->givePermissionTo('create articles');

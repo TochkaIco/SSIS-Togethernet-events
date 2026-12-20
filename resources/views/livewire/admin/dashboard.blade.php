@@ -86,7 +86,13 @@
                                 init() {
                                     const isMobile = window.innerWidth < 768;
                                     const dist = @js($this->latestEventStats['class_distribution']);
-                                    new Chart(this.$refs.eventClassChart, {
+                                    const canvas = this.$refs.eventClassChart;
+                                    // A Livewire re-render re-runs this init; destroy the previous chart instance
+                                    // first (Chart.js throws on a canvas that is already in use) and destroy it
+                                    // again if Livewire morphs this element away.
+                                    Chart.getChart(canvas)?.destroy();
+                                    Alpine.onElRemoved(canvas, () => Chart.getChart(canvas)?.destroy());
+                                    new Chart(canvas, {
                                         type: 'doughnut',
                                         data: {
                                             labels: dist.labels,
@@ -302,7 +308,13 @@
                 x-data="{
                     init() {
                         const isMobile = window.innerWidth < 768;
-                        new Chart(this.$refs.attendanceChart, {
+                        const canvas = this.$refs.attendanceChart;
+                        // A Livewire re-render re-runs this init; destroy the previous chart instance
+                        // first (Chart.js throws on a canvas that is already in use) and destroy it
+                        // again if Livewire morphs this element away.
+                        Chart.getChart(canvas)?.destroy();
+                        Alpine.onElRemoved(canvas, () => Chart.getChart(canvas)?.destroy());
+                        new Chart(canvas, {
                             type: 'bar',
                             data: {
                                 labels: @js($this->attendanceHistory['labels']),
@@ -388,7 +400,13 @@
                 x-data="{
                     init() {
                         const isMobile = window.innerWidth < 768;
-                        new Chart(this.$refs.meetingChart, {
+                        const canvas = this.$refs.meetingChart;
+                        // A Livewire re-render re-runs this init; destroy the previous chart instance
+                        // first (Chart.js throws on a canvas that is already in use) and destroy it
+                        // again if Livewire morphs this element away.
+                        Chart.getChart(canvas)?.destroy();
+                        Alpine.onElRemoved(canvas, () => Chart.getChart(canvas)?.destroy());
+                        new Chart(canvas, {
                             type: 'bar',
                             data: {
                                 labels: @js($this->meetingAttendanceHistory['labels']),
@@ -466,7 +484,13 @@
                 x-data="{
                     init() {
                         const isMobile = window.innerWidth < 768;
-                        new Chart(this.$refs.yearlyMeetingChart, {
+                        const canvas = this.$refs.yearlyMeetingChart;
+                        // A Livewire re-render re-runs this init; destroy the previous chart instance
+                        // first (Chart.js throws on a canvas that is already in use) and destroy it
+                        // again if Livewire morphs this element away.
+                        Chart.getChart(canvas)?.destroy();
+                        Alpine.onElRemoved(canvas, () => Chart.getChart(canvas)?.destroy());
+                        new Chart(canvas, {
                             type: 'line',
                             data: {
                                 labels: @js($this->meetingAttendanceYearly['labels']),
@@ -529,7 +553,13 @@
                 x-data="{
                     init() {
                         const isMobile = window.innerWidth < 768;
-                        new Chart(this.$refs.durationChart, {
+                        const canvas = this.$refs.durationChart;
+                        // A Livewire re-render re-runs this init; destroy the previous chart instance
+                        // first (Chart.js throws on a canvas that is already in use) and destroy it
+                        // again if Livewire morphs this element away.
+                        Chart.getChart(canvas)?.destroy();
+                        Alpine.onElRemoved(canvas, () => Chart.getChart(canvas)?.destroy());
+                        new Chart(canvas, {
                             type: 'bar',
                             data: {
                                 labels: @js($this->meetingDurationHistory['labels']),
@@ -584,7 +614,13 @@
                 x-data="{
                     init() {
                         const isMobile = window.innerWidth < 768;
-                        new Chart(this.$refs.yearlyDurationChart, {
+                        const canvas = this.$refs.yearlyDurationChart;
+                        // A Livewire re-render re-runs this init; destroy the previous chart instance
+                        // first (Chart.js throws on a canvas that is already in use) and destroy it
+                        // again if Livewire morphs this element away.
+                        Chart.getChart(canvas)?.destroy();
+                        Alpine.onElRemoved(canvas, () => Chart.getChart(canvas)?.destroy());
+                        new Chart(canvas, {
                             type: 'line',
                             data: {
                                 labels: @js($this->meetingDurationYearly['labels']),
@@ -647,7 +683,13 @@
                 x-data="{
                     init() {
                         const isMobile = window.innerWidth < 768;
-                        new Chart(this.$refs.revenueChart, {
+                        const canvas = this.$refs.revenueChart;
+                        // A Livewire re-render re-runs this init; destroy the previous chart instance
+                        // first (Chart.js throws on a canvas that is already in use) and destroy it
+                        // again if Livewire morphs this element away.
+                        Chart.getChart(canvas)?.destroy();
+                        Alpine.onElRemoved(canvas, () => Chart.getChart(canvas)?.destroy());
+                        new Chart(canvas, {
                             type: 'line',
                             data: {
                                 labels: @js($this->monthlyRevenue['labels']),
@@ -710,7 +752,13 @@
                 x-data="{
                     init() {
                         const isMobile = window.innerWidth < 768;
-                        new Chart(this.$refs.growthChart, {
+                        const canvas = this.$refs.growthChart;
+                        // A Livewire re-render re-runs this init; destroy the previous chart instance
+                        // first (Chart.js throws on a canvas that is already in use) and destroy it
+                        // again if Livewire morphs this element away.
+                        Chart.getChart(canvas)?.destroy();
+                        Alpine.onElRemoved(canvas, () => Chart.getChart(canvas)?.destroy());
+                        new Chart(canvas, {
                             type: 'line',
                             data: {
                                 labels: @js($this->userGrowth['labels']),
@@ -767,7 +815,13 @@
                     init() {
                         const isMobile = window.innerWidth < 768;
                         const distributionData = @js($this->userClassDistribution());
-                        new Chart(this.$refs.classChart, {
+                        const canvas = this.$refs.classChart;
+                        // A Livewire re-render re-runs this init; destroy the previous chart instance
+                        // first (Chart.js throws on a canvas that is already in use) and destroy it
+                        // again if Livewire morphs this element away.
+                        Chart.getChart(canvas)?.destroy();
+                        Alpine.onElRemoved(canvas, () => Chart.getChart(canvas)?.destroy());
+                        new Chart(canvas, {
                             type: 'doughnut',
                             data: {
                                 labels: distributionData.labels,

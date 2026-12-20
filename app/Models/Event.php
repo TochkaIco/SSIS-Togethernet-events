@@ -36,6 +36,7 @@ use Spatie\Sluggable\SlugOptions;
  */
 #[Fillable([
     'title',
+    'room_name',
     'description',
     'event_type',
     'image_path',

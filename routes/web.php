@@ -12,6 +12,7 @@ use App\Livewire\Admin\AdminFeedbackView;
 use App\Livewire\Admin\AdminGlobalLogs;
 use App\Livewire\Admin\AppConfigurationPage;
 use App\Livewire\Admin\Dashboard;
+use App\Livewire\Admin\DeviceManagement;
 use App\Livewire\Admin\Events\EventShow as AdminShow;
 use App\Livewire\Admin\Events\Index as AdminEventsIndex;
 use App\Livewire\Admin\Events\ParticipantProfile;
@@ -22,6 +23,7 @@ use App\Livewire\Admin\Panten\Index as PantHome;
 use App\Livewire\Admin\UserImpersonationPage;
 use App\Livewire\Admin\UserManagement;
 use App\Livewire\Admin\UserProfile;
+use App\Livewire\AirQuality;
 use App\Livewire\Documentation;
 use App\Livewire\Events\EventShow as PublicEventShow;
 use App\Livewire\Events\Index as PublicEvents;
@@ -41,6 +43,8 @@ Route::middleware(['tos.accepted'])->group(function () {
     Route::get('/events', PublicEvents::class)->name('events');
     Route::get('/events/{event}', PublicEventShow::class)->name('event.show');
     Route::get('/events/{event}/tv', TvView::class)->name('event.tv');
+
+    Route::get('/air-quality', AirQuality::class)->name('air-quality');
 });
 
 Route::get('/terms/accept', AcceptTerms::class)->name('terms.accept')->middleware(['auth']);
@@ -71,6 +75,9 @@ Route::middleware(['auth', 'verified', 'tos.accepted'])->group(function () {
         Route::get('/admin/users', UserManagement::class)->name('admin.users');
         Route::get('/admin/users/{user}', UserProfile::class)->name('admin.user.profile');
         Route::get('/admin/events/{event}/participants/{userId}', ParticipantProfile::class)->name('admin.event.participant.profile');
+    });
+    Route::middleware(['auth', 'can:manage api keys'])->group(function () {
+        Route::get('/admin/devices', DeviceManagement::class)->name('admin.devices');
     });
     Route::get('/admin/config', AppConfigurationPage::class)
         ->middleware('can:configure pages')->name('admin.app.config');

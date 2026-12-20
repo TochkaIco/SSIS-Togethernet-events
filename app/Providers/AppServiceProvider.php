@@ -51,9 +51,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Gate::define('viewPulse', function (User $user): bool {
-
             return $user->hasPermissionTo('dev');
-
         });
 
         Event::listen(

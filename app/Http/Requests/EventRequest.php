@@ -57,6 +57,7 @@ class EventRequest extends FormRequest
     {
         return [
             'title' => [Rule::requiredIf($this->event_type !== EventType::QR_TAG->value), 'nullable', 'string'],
+            'room_name' => ['nullable', 'string', 'max:255'],
             'description' => [Rule::requiredIf($this->event_type !== EventType::QR_TAG->value), 'nullable', 'string', 'max:4000000'],
             'event_type' => ['required', Rule::enum(EventType::class)],
             'num_of_seats' => [
