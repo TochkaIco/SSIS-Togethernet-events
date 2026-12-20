@@ -10,12 +10,14 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Lab404\Impersonate\Models\Impersonate;
@@ -117,6 +119,9 @@ class User extends Authenticatable
         return $this->hasMany(Session::class)->orderBy('last_activity', 'desc');
     }
 
+    /**
+     * @return HasMany<EventUser, $this>
+     */
     public function registrations(): HasMany
     {
         return $this->hasMany(EventUser::class);
@@ -139,6 +144,60 @@ class User extends Authenticatable
     public function kioskPurchases(): HasMany
     {
         return $this->hasMany(EventKioskPurchase::class, 'operator_id');
+    }
+
+    /**
+     * @return HasMany<EventDonkenrunPurchase, $this>
+     */
+    public function donkenrunPurchases(): HasMany
+    {
+        return $this->hasMany(EventDonkenrunPurchase::class, 'user_id');
+    }
+
+    /**
+     * Find a donkenrun that is currently open for an event the user is registered for.
+     */
+    public function activeDonkenrun(): ?EventDonkenrun
+    {
+        $now = now();
+
+        $registration = $this->registrations()
+            ->participants()
+            ->whereHas('event.donkenrun', function (Builder $query) use ($now): void {
+                $query->where('donkenrun_starts_at', '<=', $now)
+                    ->where('donkenrun_ends_at', '>=', $now);
+            })
+            ->with('event')
+            ->first();
+
+        return $registration?->event?->donkenrun;
+    }
+
+    /**
+     * Get the LAN events the user is registered for where seat booking is open
+     * but the user cannot book a seat yet because the event has not been paid for.
+     */
+    public function seatBookingNeedsPaymentEvents(): Collection
+    {
+        $now = now();
+
+        return $this->registrations()
+            ->where('in_waitinglist', false)
+            ->where('is_without_seat_place', false)
+            ->where('has_paid', false)
+            ->whereHas('event', function (Builder $query) use ($now): void {
+                $query->where('event_type', EventType::LAN)
+                    ->where('paid_entry', 1)
+                    ->where(function (Builder $query) use ($now): void {
+                        $query->whereNull('seat_booking_starts_at')
+                            ->orWhere('seat_booking_starts_at', '<=', $now);
+                    });
+            })
+            ->with('event')
+            ->get()
+            ->map(fn (EventUser $registration) => $registration->event)
+            ->filter()
+            ->values();
     }
 
     public function meetingAttendances(): HasMany

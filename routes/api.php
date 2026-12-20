@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('v1/user', function (Request $request) {
     return $request->user()->only([
-        'name', 'email', 'locale', 'class', 'last_activity_at', 'created_at', 'updated_at', 'tos_accepted_at',
+        'id', 'name', 'email', 'locale', 'class', 'last_activity_at', 'created_at', 'updated_at', 'tos_accepted_at',
     ]);
 })->middleware('auth:sanctum', 'ability:view-self', 'throttle:60,1');
 

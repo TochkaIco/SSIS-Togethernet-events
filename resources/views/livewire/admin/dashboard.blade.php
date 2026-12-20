@@ -1,4 +1,4 @@
-<div class=" md:p-6">
+<div class="md:p-6">
     <div class="mb-6 flex flex-col gap-4">
         <flux:breadcrumbs>
             <flux:breadcrumbs.item href="{{ route('home') }}" icon="home">{{ __('Home') }}</flux:breadcrumbs.item>

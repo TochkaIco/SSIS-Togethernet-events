@@ -211,3 +211,62 @@ it('renders the admin event show page donkenrun tab with an existing donkenrun',
     $response->assertOk();
     $response->assertSee('wire:click="openDonkenrunModal"', false);
 });
+
+it('marks a donkenrun order as received and can toggle it back', function () {
+    $user = createDonkenrunManager();
+    $event = Event::factory()->create();
+    $donkenrun = $event->donkenrun()->create([
+        'donkenrun_starts_at' => now()->subHour(),
+        'donkenrun_ends_at' => now()->addHour(),
+    ]);
+    $category = $donkenrun->categories()->create(['name' => 'Snacks']);
+    $article = $donkenrun->articles()->create(['name' => 'Bread', 'cost' => 20, 'category_id' => $category->id]);
+
+    $purchase = $donkenrun->purchases()->create(['user_id' => null, 'cost' => 20]);
+    $purchase->items()->create(['article_id' => $article->id, 'amount' => 1, 'cost' => 20]);
+
+    expect($purchase->isReceived())->toBeFalse();
+
+    Livewire::actingAs($user)
+        ->test(Donkenrun::class, ['event' => $event])
+        ->call('toggleReceived', $purchase->id);
+
+    $this->assertNotNull($purchase->refresh()->received_at);
+    $this->assertTrue($purchase->isReceived());
+
+    Livewire::actingAs($user)
+        ->test(Donkenrun::class, ['event' => $event])
+        ->call('toggleReceived', $purchase->id);
+
+    $this->assertNull($purchase->refresh()->received_at);
+});
+
+it('filters donkenrun purchases by received status', function () {
+    $user = createDonkenrunManager();
+    $event = Event::factory()->create();
+    $donkenrun = $event->donkenrun()->create([
+        'donkenrun_starts_at' => now()->subHour(),
+        'donkenrun_ends_at' => now()->addHour(),
+    ]);
+    $category = $donkenrun->categories()->create(['name' => 'Snacks']);
+    $article = $donkenrun->articles()->create(['name' => 'Bread', 'cost' => 20, 'category_id' => $category->id]);
+
+    $receivedPurchase = $donkenrun->purchases()->create(['cost' => 20, 'received_at' => now()->subMinute()]);
+    $receivedPurchase->items()->create(['article_id' => $article->id, 'amount' => 1, 'cost' => 20]);
+
+    $unreceivedPurchase = $donkenrun->purchases()->create(['cost' => 40]);
+    $unreceivedPurchase->items()->create(['article_id' => $article->id, 'amount' => 2, 'cost' => 40]);
+
+    $test = Livewire::actingAs($user)->test(Donkenrun::class, ['event' => $event]);
+
+    $test->set('receivedFilter', 'all');
+    expect($test->viewData('purchases')->count())->toBe(2);
+
+    $test->set('receivedFilter', 'received');
+    expect($test->viewData('purchases')->count())->toBe(1)
+        ->and($test->viewData('purchases')->first()->id)->toBe($receivedPurchase->id);
+
+    $test->set('receivedFilter', 'unreceived');
+    expect($test->viewData('purchases')->count())->toBe(1)
+        ->and($test->viewData('purchases')->first()->id)->toBe($unreceivedPurchase->id);
+});

@@ -170,9 +170,31 @@
             </div>
         @elseif($subTab === 'transactions')
             <div class="space-y-4">
-                <div class="flex justify-end items-center space-x-3 bg-muted/50 p-4 rounded-lg">
-                    <span class="font-medium text-muted-foreground">{{ __('Total Revenue:') }}</span>
-                    <span class="text-2xl font-bold">{{ number_format($totalEarned) }} kr</span>
+                <div class="flex flex-col items-center space-y-3 bg-muted/50 rounded-lg">
+                    <div class="flex items-center space-x-3">
+                        <span class="font-medium text-muted-foreground">{{ __('Total Revenue:') }}</span>
+                        <span class="text-2xl font-bold">{{ number_format($totalEarned) }} kr</span>
+                    </div>
+
+                    <div class="flex flex-col md:flex-row space-y-3 md:space-x-3 w-full">
+                        <flux:input
+                            wire:model.live.debounce.300ms="search"
+                            icon="magnifying-glass"
+                            placeholder="{{ __('Search participants...') }}"
+                            class="flex-1"
+                        />
+                        <flux:select wire:model.live="filterClassGroup" placeholder="{{ __('Filter by Class') }}" class="w-fit">
+                            <flux:select.option value="">{{ __('All Classes') }}</flux:select.option>
+                            @foreach($allClassGroups as $classGroup)
+                                <flux:select.option :value="$classGroup">{{ ucfirst($classGroup) }}</flux:select.option>
+                            @endforeach
+                        </flux:select>
+                        <flux:select class="w-fit" wire:model.live="receivedFilter">
+                            <flux:select.option value="all">{{ __('All Orders') }}</flux:select.option>
+                            <flux:select.option value="received">{{ __('Received') }}</flux:select.option>
+                            <flux:select.option value="unreceived">{{ __('Unreceived') }}</flux:select.option>
+                        </flux:select>
+                    </div>
                 </div>
 
                 @if($purchases->isEmpty())
@@ -183,22 +205,38 @@
                     <flux:table>
                         <flux:table.columns>
                             <flux:table.column>{{ __('Time') }}</flux:table.column>
-                            <flux:table.column>{{ __('Operator') }}</flux:table.column>
+                            <flux:table.column>{{ __('Customer') }}</flux:table.column>
                             <flux:table.column>{{ __('Items') }}</flux:table.column>
                             <flux:table.column>{{ __('Total') }}</flux:table.column>
+                            <flux:table.column>{{ __('Received') }}</flux:table.column>
                             <flux:table.column align="end">{{ __('Actions') }}</flux:table.column>
                         </flux:table.columns>
                         <flux:table.rows>
                             @foreach($purchases as $purchase)
                                 <flux:table.row :key="$purchase->id">
                                     <flux:table.cell>{{ $purchase->created_at->format('d/m/Y H:i') }}</flux:table.cell>
-                                    <flux:table.cell>{{ $purchase->operator?->name ?? '—' }}</flux:table.cell>
+                                    <flux:table.cell>{{ $purchase->user?->name ?? $purchase->operator?->name ?? '—' }}</flux:table.cell>
                                     <flux:table.cell>{{ $purchase->items->sum('amount') }}</flux:table.cell>
                                     <flux:table.cell>{{ number_format($purchase->cost, decimals: 2) }} kr</flux:table.cell>
+                                    <flux:table.cell>
+                                        @if($purchase->isReceived())
+                                            <flux:badge color="green" icon="check" size="sm">{{ __('Received') }}</flux:badge>
+                                        @else
+                                            <flux:badge color="yellow" icon="clock" size="sm">{{ __('Unreceived') }}</flux:badge>
+                                        @endif
+                                    </flux:table.cell>
                                     <flux:table.cell align="end">
                                         <div class="flex gap-x-1 justify-end">
                                             <flux:button size="xs" class="cursor-pointer" icon="eye" variant="ghost" wire:click="viewPurchase({{ $purchase->id }})" />
                                             <flux:button size="xs" class="cursor-pointer" icon="qr-code" variant="ghost" wire:click="viewPurchaseQrCode({{ $purchase->id }})" />
+                                            <flux:button
+                                                size="xs"
+                                                class="cursor-pointer"
+                                                variant="ghost"
+                                                wire:click="toggleReceived({{ $purchase->id }})"
+                                                icon="{{ $purchase->isReceived() ? 'x-mark' : 'check' }}"
+                                                :tooltip="$purchase->isReceived() ? __('Mark as not received') : __('Mark as received')"
+                                            />
                                             <flux:button
                                                 size="xs"
                                                 class="cursor-pointer"
@@ -600,7 +638,7 @@
 
     @if($selectedPurchaseId)
         @php
-            $purchase = $donkenrun->purchases()->with(['operator', 'items.article'])->find($selectedPurchaseId);
+            $purchase = $donkenrun->purchases()->with(['operator', 'user', 'items.article'])->find($selectedPurchaseId);
         @endphp
         <flux:modal name="purchase-modal" class="max-w-md w-full">
             <flux:heading size="lg">{{ __('Transaction Details') }}</flux:heading>
@@ -613,9 +651,17 @@
                             <p class="font-medium">{{ $purchase->created_at->format('d/m/Y H:i:s') }}</p>
                         </div>
                         <div>
-                            <span class="text-muted-foreground">{{ __('Operator') }}</span>
-                            <p class="font-medium">{{ $purchase->operator?->name ?? '—' }}</p>
+                            <span class="text-muted-foreground">{{ __('Customer') }}</span>
+                            <p class="font-medium">{{ $purchase->user?->name ?? $purchase->operator?->name ?? '—' }}</p>
                         </div>
+                    </div>
+                    <div class="text-sm">
+                        <span class="text-muted-foreground">{{ __('Received') }}</span>
+                        @if($purchase->isReceived())
+                            <flux:badge color="green" icon="check" size="sm" class="ml-2">{{ __('Received') }} {{ $purchase->received_at?->format('(d/m/Y H:i)') }}</flux:badge>
+                        @else
+                            <flux:badge color="yellow" icon="clock" size="sm" class="ml-2">{{ __('Unreceived') }}</flux:badge>
+                        @endif
                     </div>
                     <flux:separator />
                     <div>
@@ -635,7 +681,17 @@
                 </div>
             @endif
             <flux:separator class="my-4" />
-            <div class="flex justify-end">
+            <div class="flex justify-between">
+                <flux:button
+                    size="sm"
+                    class="cursor-pointer"
+                    variant="ghost"
+                    wire:click="toggleReceived({{ $selectedPurchaseId }})"
+                    icon="{{ $purchase?->isReceived() ? 'x-mark' : 'check' }}"
+                >
+                    {{ $purchase?->isReceived() ? __('Mark as not received') : __('Mark as received') }}
+                </flux:button>
+
                 <flux:modal.close>
                     <flux:button variant="ghost" class="cursor-pointer">{{ __('Close') }}</flux:button>
                 </flux:modal.close>

@@ -334,3 +334,50 @@ test('a paid participant sees the seating chart on the public event page and boo
 
     expect($registration->refresh()->seat_location)->toBe('A3-1');
 });
+
+test('the public event page tells an unpaid participant that they must pay before booking a seat', function () {
+    $user = User::factory()->create();
+
+    $event = makeLanEventForBooking();
+    EventUser::factory()->create(['event_id' => $event->id, 'user_id' => $user->id, 'has_paid' => false]);
+
+    $this->actingAs($user)
+        ->get(route('event.show', $event))
+        ->assertOk()
+        ->assertSee('You need to pay for the event before you can book a seat.')
+        ->assertDontSee('Book seat (not open yet)');
+});
+
+test('the public event page shows the seat booking start date while seat booking is not open yet', function () {
+    $user = User::factory()->create();
+
+    $event = makeLanEventForBooking(['seat_booking_starts_at' => now()->addDay()]);
+    EventUser::factory()->create(['event_id' => $event->id, 'user_id' => $user->id, 'has_paid' => true]);
+
+    $this->actingAs($user)
+        ->get(route('event.show', $event))
+        ->assertOk()
+        ->assertSee('Book seat (not open yet)')
+        ->assertSee($event->seat_booking_starts_at->format('M j, Y, H:i'));
+});
+
+test('needsPaymentToBookSeat is true only when seat booking is open and the participant has not paid', function () {
+    $user = User::factory()->create();
+
+    $event = makeLanEventForBooking();
+    $paidRegistration = EventUser::factory()->create(['event_id' => $event->id, 'user_id' => $user->id, 'has_paid' => true]);
+
+    $unpaidRegistration = EventUser::factory()->create(['event_id' => $event->id, 'user_id' => User::factory()->create()->id, 'has_paid' => false]);
+
+    $notOpenRegistration = EventUser::factory()->create(['event_id' => makeLanEventForBooking(['seat_booking_starts_at' => now()->addDay()])->id, 'user_id' => $user->id, 'has_paid' => false]);
+
+    $freeRegistration = EventUser::factory()->create(['event_id' => makeLanEventForBooking(['paid_entry' => false])->id, 'user_id' => $user->id, 'has_paid' => false]);
+
+    $waitingListRegistration = EventUser::factory()->waitingList()->create(['event_id' => $event->id, 'user_id' => User::factory()->create()->id, 'has_paid' => false]);
+
+    expect($paidRegistration->needsPaymentToBookSeat())->toBeFalse()
+        ->and($unpaidRegistration->needsPaymentToBookSeat())->toBeTrue()
+        ->and($notOpenRegistration->needsPaymentToBookSeat())->toBeFalse()
+        ->and($freeRegistration->needsPaymentToBookSeat())->toBeFalse()
+        ->and($waitingListRegistration->needsPaymentToBookSeat())->toBeFalse();
+});

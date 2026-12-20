@@ -50,6 +50,23 @@
                 </div>
             </flux:card>
 
+            @php
+                $openDonkenrun = auth()->user()?->activeDonkenrun();
+                $seatBookingNeedsPaymentEvents = auth()->user()?->seatBookingNeedsPaymentEvents() ?? collect();
+
+                // QR-tag events are excluded: the homepage has dedicated QR-tag
+                // cards (active QR registration and the QR-tag type card).
+                $ongoingEvents = \App\Models\Event::active()
+                    ->where('is_hidden_event', false)
+                    ->where('event_type', '!=', \App\EventType::QR_TAG)
+                    ->orderBy('event_ends_at')
+                    ->get();
+                $openRegistrationEvents = \App\Models\Event::registrationOpen()
+                    ->where('event_type', '!=', \App\EventType::QR_TAG)
+                    ->orderBy('event_starts_at')
+                    ->get();
+            @endphp
+
             @auth
                 @if ($qrTagRegistration = auth()->user()->activeQrTagRegistration())
                     <flux:separator class="my-12 w-full" />
@@ -64,15 +81,132 @@
                                     {{ __('Show this QR code to your hunter if you get tagged, or scan others to tag them.') }}
                                 </flux:text>
                                 <div class="flex flex-wrap justify-center md:justify-start gap-2">
-                                    <flux:button variant="primary" :href="route('event.show', $qrTagRegistration->event)" icon="calendar-days">
+                                    <flux:link :href="route('event.show', $qrTagRegistration->event)">
                                         {{ __('View Event: :event', ['event' => $qrTagRegistration->event->title]) }}
-                                    </flux:button>
+                                    </flux:link>
                                 </div>
                             </div>
                         </flux:card>
                     </div>
                 @endif
             @endauth
+
+            @if($openDonkenrun)
+                <flux:separator class="my-12 w-full" />
+
+                <div class="mb-12">
+                    <flux:card class="lg:p-0.5 staged-card" style="animation-delay: 200ms;">
+                        <div class="flex-1 text-center md:text-left">
+                            <div class="flex items-center gap-2 mb-3">
+                                <flux:icon.shopping-bag class="text-orange-500" />
+                                <flux:heading size="lg">{{ __('Donkenrun') }}</flux:heading>
+                            </div>
+                            <flux:text size="lg" class="mb-4">
+                                {{ __('The donkenrun for :event is open now.', ['event' => $openDonkenrun->event->title]) }}
+                            </flux:text>
+                            <div class="flex flex-wrap justify-center md:justify-start gap-2">
+                                <flux:modal.trigger name="donkenrun-modal">
+                                    <flux:button variant="primary" icon="shopping-bag" class="cursor-pointer">
+                                        {{ __('Open Donkenrun') }}
+                                    </flux:button>
+                                </flux:modal.trigger>
+                            </div>
+                        </div>
+                    </flux:card>
+                </div>
+
+                <flux:modal name="donkenrun-modal" class="w-full md:min-w-190">
+                    <livewire:donkenrun.donkenrun-order :donkenrun="$openDonkenrun" />
+                </flux:modal>
+            @elseif($ongoingEvents->isNotEmpty())
+                <flux:separator class="my-12 w-full" />
+
+                <div class="mb-12">
+                    <div class="flex items-center gap-2 mb-4">
+                        <flux:icon.tv class="text-orange-500" />
+                        <flux:heading size="lg">{{ __('Happening Now') }}</flux:heading>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        @foreach($ongoingEvents as $event)
+                            <flux:card class="flex flex-col p-4">
+                                <div class="flex items-start justify-between gap-2">
+                                    <flux:link :href="route('event.show', $event)" class="min-w-0 text-lg font-semibold">
+                                        {{ $event->title }}
+                                    </flux:link>
+                                    <flux:badge size="sm" color="green" icon="check" class="shrink-0">{{ __('Ongoing') }}</flux:badge>
+                                </div>
+                                <flux:text class="mt-2 text-muted-foreground">
+                                    {{ __('Ends at :date.', ['date' => $event->event_ends_at->format('M j, Y, H:i')]) }}
+                                </flux:text>
+                                <div class="mt-3">
+                                    <flux:link :href="route('event.show', $event)">
+                                        {{ __('View Event') }}
+                                    </flux:link>
+                                </div>
+                            </flux:card>
+                        @endforeach
+                    </div>
+                </div>
+            @elseif($seatBookingNeedsPaymentEvents->isNotEmpty())
+                <flux:separator class="my-12 w-full" />
+
+                <div class="mb-12">
+                    <flux:card class="lg:p-0.5 staged-card" style="animation-delay: 300ms;">
+                        <div class="flex-1 text-center md:text-left">
+                            <div class="flex items-center gap-2 mb-3">
+                                <flux:icon.map-pin class="text-orange-500" />
+                                <flux:heading size="lg">{{ __('Book a seat') }}</flux:heading>
+                            </div>
+                            @foreach($seatBookingNeedsPaymentEvents as $event)
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 {{ $loop->first ? '' : 'mt-4' }}">
+                                    <div class="min-w-0">
+                                        <flux:link :href="route('event.show', $event)" class="text-lg font-semibold">
+                                            {{ $event->title }}
+                                        </flux:link>
+                                        <flux:text class="mt-1">
+                                            {{ __('Seat booking is open, but you need to pay for the event before you can book a seat.') }}
+                                        </flux:text>
+                                    </div>
+                                    <flux:link :href="route('event.show', $event)" class="shrink-0">
+                                        {{ __('View Event') }}
+                                    </flux:link>
+                                </div>
+                            @endforeach
+                        </div>
+                    </flux:card>
+                </div>
+            @elseif($openRegistrationEvents->isNotEmpty())
+                <flux:separator class="my-12 w-full" />
+
+                <div class="mb-12">
+                    <div class="flex items-center gap-2 mb-4">
+                        <flux:icon.calendar-days class="text-orange-500" />
+                        <flux:heading size="lg">{{ __('Open for Registration') }}</flux:heading>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        @foreach($openRegistrationEvents as $event)
+                            <flux:card class="flex flex-col p-4">
+                                <div class="flex items-start justify-between gap-2">
+                                    <flux:link :href="route('event.show', $event)" class="min-w-0 text-lg font-semibold">
+                                        {{ $event->title }}
+                                    </flux:link>
+                                    <flux:badge size="sm" color="orange" icon="calendar-days" class="shrink-0">{{ $event->event_starts_at->format('M j, Y') }}</flux:badge>
+                                </div>
+                                <flux:text class="mt-2 text-muted-foreground">
+                                    {{ __('Starts at :date.', ['date' => $event->event_starts_at->format('M j, Y, H:i')]) }}
+                                </flux:text>
+                                <div class="mt-3">
+                                    <flux:link :href="route('event.show', $event)">
+                                        {{ __('View Event') }}
+                                    </flux:link>
+                                </div>
+                            </flux:card>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
 
             <flux:separator class="my-12 w-full" />
 

@@ -2,7 +2,7 @@
 
 use App\Models\Event;
 
-test('public event show offers a donkenrun sub tab when the event has a donkenrun', function () {
+test('public event show offers a donkenrun button when the event has a donkenrun', function () {
     $event = Event::factory()->create([
         'display_starts_at' => now()->subDay(),
     ]);
@@ -23,7 +23,7 @@ test('public event show offers a donkenrun sub tab when the event has a donkenru
     $response->assertSee('Donkenrun');
 });
 
-test('public event show donkenrun sub tab shows the articles grouped by category', function () {
+test('public event show donkenrun modal shows the articles grouped by category', function () {
     $event = Event::factory()->create([
         'display_starts_at' => now()->subDay(),
     ]);
@@ -48,7 +48,7 @@ test('public event show donkenrun sub tab shows the articles grouped by category
     $response->assertSee('Dec 8, 2026, 22:00');
 });
 
-test('public event show falls back to the view tab for the donkenrun sub tab when there is no donkenrun', function () {
+test('public event show does not offer a donkenrun button when the event has no donkenrun', function () {
     $event = Event::factory()->create([
         'display_starts_at' => now()->subDay(),
     ]);
@@ -56,16 +56,16 @@ test('public event show falls back to the view tab for the donkenrun sub tab whe
     $response = $this->get(route('event.show', $event).'?tab=donkenrun');
 
     $response->assertOk();
-    $response->assertDontSee('Donkenrun');
+    // The openDonkenrunModal click handler only exists when the button is rendered.
+    $response->assertDontSee('openDonkenrunModal');
 });
 
-test('public event show does not offer a donkenrun sub tab when the event has no donkenrun', function () {
+test('public event show does not crash when an unknown tab is requested', function () {
     $event = Event::factory()->create([
         'display_starts_at' => now()->subDay(),
     ]);
 
-    $response = $this->get(route('event.show', $event));
+    $response = $this->get(route('event.show', $event).'?tab=bogus');
 
     $response->assertOk();
-    $response->assertDontSee('Donkenrun');
 });

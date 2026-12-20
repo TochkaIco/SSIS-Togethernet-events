@@ -34,22 +34,28 @@ class EventShow extends Component
 
     public string $qrTagGivenToken = '';
 
+    public bool $showDonkenrunModal = false;
+
     public function mount(Event $event): void
     {
         $this->event = $event;
 
-        if ($this->tab === 'donkenrun' && ! $this->event->donkenrun) {
-            $this->tab = 'view';
+        if ($this->tab === 'donkenrun') {
+            if (! $this->event->donkenrun) {
+                $this->tab = 'view';
+            } else {
+                $this->showDonkenrunModal = true;
+            }
         }
     }
 
-    public function setTab(string $tab): void
+    public function openDonkenrunModal(): void
     {
-        $this->tab = in_array($tab, ['view', 'donkenrun'], true) ? $tab : 'view';
-
-        if ($this->tab === 'donkenrun' && ! $this->event->donkenrun) {
-            $this->tab = 'view';
+        if (! $this->event->donkenrun) {
+            return;
         }
+
+        $this->showDonkenrunModal = true;
     }
 
     #[Computed]

@@ -11,6 +11,7 @@ use App\Models\GlobalLog;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Flux\Flux;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -33,6 +34,11 @@ class Donkenrun extends Component
 
     #[Url]
     public string $subTab = 'articles';
+
+    #[Url(except: '')]
+    public string $search = '';
+
+    public string $filterClassGroup = '';
 
     public string $swishNumber = '';
 
@@ -90,6 +96,8 @@ class Donkenrun extends Component
 
     public ?int $selectedSellCategoryId = null;
 
+    public string $receivedFilter = 'all';
+
     protected $listeners = [
         'refreshDonkenrun' => '$refresh',
     ];
@@ -98,6 +106,19 @@ class Donkenrun extends Component
     {
         $this->authorize('manage donkenrun');
         $this->swishNumber = old('swishNumber', (string) ($this->event->donkenrun->swish_number ?? ''));
+    }
+
+    /**
+     * Reset pagination when search or filters change.
+     */
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingFilterClassGroup(): void
+    {
+        $this->resetPage();
     }
 
     #[Computed]
@@ -582,6 +603,31 @@ class Donkenrun extends Component
         }
     }
 
+    /**
+     * Toggle the received state of an order (mark it as received or unreceived).
+     */
+    public function toggleReceived(int $purchaseId): void
+    {
+        $this->authorize('manage donkenrun');
+
+        $purchase = $this->event->donkenrun?->purchases()->find($purchaseId);
+
+        if (! $purchase) {
+            return;
+        }
+
+        $markAsReceived = ! $purchase->isReceived();
+
+        $purchase->update(['received_at' => $markAsReceived ? now() : null]);
+
+        GlobalLog::log($markAsReceived ? 'Donkenrun order marked as received' : 'Donkenrun order marked as not received', 'donkenrun', [
+            'event_id' => $this->event->id,
+            'purchase_id' => $purchase->id,
+        ]);
+
+        Flux::toast(text: $markAsReceived ? __('Order marked as received.') : __('Order marked as not received.'), heading: __('Success'), variant: 'success');
+    }
+
     public function confirmDeletePurchase(int $purchaseId): void
     {
         $this->authorize('manage donkenrun');
@@ -654,7 +700,22 @@ class Donkenrun extends Component
             ->get() ?? collect();
 
         $purchases = $donkenrun?->purchases()
-            ->with(['operator', 'items.article'])
+            ->with(['operator', 'user', 'items.article'])
+            ->when($this->search !== '' || $this->filterClassGroup !== '', function ($query) {
+                return $query->whereHas('user', function (Builder $q) {
+                    $q->when($this->search, function (Builder $q) {
+                        $q->where(function (Builder $sub) {
+                            $sub->where('name', 'like', '%'.$this->search.'%')
+                                ->orWhere('email', 'like', '%'.$this->search.'%');
+                        });
+                    })
+                        ->when($this->filterClassGroup, function ($q) {
+                            $q->where('class', 'like', $this->filterClassGroup.'%');
+                        });
+                });
+            })
+            ->when($this->receivedFilter === 'received', fn ($query) => $query->whereNotNull('received_at'))
+            ->when($this->receivedFilter === 'unreceived', fn ($query) => $query->whereNull('received_at'))
             ->orderBy('created_at', 'desc')
             ->paginate(15) ?? collect();
 
@@ -672,6 +733,13 @@ class Donkenrun extends Component
             'purchases' => $purchases,
             'totalEarned' => $totalEarned,
             'availableEvents' => $availableEvents,
+            'allClassGroups' => [
+                'Personal',
+                'Alumni',
+                'TE'.now()->subMonths(6)->addDays(20)->format('y'),
+                'TE'.now()->subMonths(6)->addDays(20)->subYear()->format('y'),
+                'TE'.now()->subMonths(6)->addDays(20)->subYears(2)->format('y'),
+            ],
         ]);
     }
 }

@@ -199,6 +199,23 @@ class EventUser extends Model
     }
 
     /**
+     * Check whether seat booking is open for this event but the participant
+     * cannot book a seat yet because the event has not been paid for.
+     */
+    public function needsPaymentToBookSeat(): bool
+    {
+        if ($this->in_waitinglist || $this->is_without_seat_place) {
+            return false;
+        }
+
+        if (! $this->event->isLan() || ! $this->event->seatBookingOpen()) {
+            return false;
+        }
+
+        return ! $this->event->isFree() && ! $this->has_paid;
+    }
+
+    /**
      * @param  Builder<EventUser>  $query
      */
     #[Scope]

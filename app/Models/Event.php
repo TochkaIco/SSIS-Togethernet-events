@@ -414,6 +414,14 @@ class Event extends Model
         return $this->event_ends_at < now();
     }
 
+    /**
+     * Check whether the event is currently ongoing.
+     */
+    public function isOngoing(): bool
+    {
+        return $this->event_starts_at <= now() && $this->event_ends_at >= now();
+    }
+
     public function hasFinishedOverAnHourAgo(): bool
     {
         return Carbon::parse($this->event_ends_at)->addHour() < now();
@@ -444,6 +452,18 @@ class Event extends Model
     {
         return $query->where('event_starts_at', '<=', now())
             ->where('event_ends_at', '>=', now());
+    }
+
+    /**
+     * Upcoming events that are visible and still open for registration.
+     */
+    #[Scope]
+    protected function registrationOpen($query)
+    {
+        return $query->where('display_starts_at', '<=', now())
+            ->where('event_starts_at', '>', now())
+            ->where('event_ends_at', '>=', now())
+            ->where('is_hidden_event', false);
     }
 
     #[Scope]

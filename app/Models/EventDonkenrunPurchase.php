@@ -8,8 +8,12 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
-#[Fillable(['operator_id', 'donkenrun_id', 'cost'])]
+/**
+ * @property Carbon|null $received_at
+ */
+#[Fillable(['operator_id', 'user_id', 'donkenrun_id', 'cost', 'received_at'])]
 
 class EventDonkenrunPurchase extends Model
 {
@@ -30,6 +34,14 @@ class EventDonkenrunPurchase extends Model
     }
 
     /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
      * @return HasMany<EventDonkenrunPurchaseItem, $this>
      */
     public function items(): HasMany
@@ -37,10 +49,19 @@ class EventDonkenrunPurchase extends Model
         return $this->hasMany(EventDonkenrunPurchaseItem::class, 'purchase_id');
     }
 
+    /**
+     * Check whether the order has been received (picked up) by the customer.
+     */
+    public function isReceived(): bool
+    {
+        return $this->received_at !== null;
+    }
+
     protected function casts(): array
     {
         return [
             'cost' => 'decimal:2',
+            'received_at' => 'datetime',
         ];
     }
 }
