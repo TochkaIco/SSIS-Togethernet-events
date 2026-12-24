@@ -31,6 +31,8 @@
                     <flux:table.cell>
                         @if($feedback->type === \App\FeedbackType::BUG)
                             <flux:badge color="red" icon="bug-ant">{{ __('Bug') }}</flux:badge>
+                        @elseif ($feedback->type === \App\FeedbackType::SECURITY)
+                            <flux:badge color="pink" icon="exclamation-triangle">{{ __('Security') }}</flux:badge>
                         @elseif ($feedback->type === \App\FeedbackType::FEATURE)
                             <flux:badge color="purple" icon="sparkles">{{ __('Feature') }}</flux:badge>
                         @elseif($feedback->type === \App\FeedbackType::QOL)
@@ -86,6 +88,8 @@
                     <div>
                         @if($feedback->type === \App\FeedbackType::BUG)
                             <flux:badge color="red" icon="bug-ant">{{ __('Bug') }}</flux:badge>
+                        @elseif ($feedback->type === \App\FeedbackType::SECURITY)
+                            <flux:badge color="pink" icon="exclamation-triangle">{{ __('Security') }}</flux:badge>
                         @elseif ($feedback->type === \App\FeedbackType::FEATURE)
                             <flux:badge color="purple" icon="sparkles">{{ __('Feature') }}</flux:badge>
                         @elseif($feedback->type === \App\FeedbackType::QOL)
