@@ -83,7 +83,7 @@
             <flux:field>
                 <flux:label>{{ __('Event Type') }} *</flux:label>
 
-                <div class="flex gap-x-3 mt-2">
+                <div class="grid grid-cols-3 md:grid-cols-5 gap-3 mt-2">
                     @foreach(App\EventType::cases() as $event_type)
                         <button
                             type="button"
