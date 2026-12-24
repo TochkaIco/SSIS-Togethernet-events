@@ -34,7 +34,7 @@ class FeedbackModal extends Component
     public function rules(): array
     {
         return [
-            'type' => 'required|in:bug,feature,qol',
+            'type' => 'required|in:bug,security,feature,qol',
             'image' => [
                 'nullable',
                 File::types(['avif', 'jpeg', 'jpg', 'png', 'webp'])
