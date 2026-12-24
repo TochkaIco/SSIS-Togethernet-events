@@ -1,12 +1,13 @@
 <div>
-    <flux:modal name="feedback-modal" class="md:w-md" background-blur>
+    <flux:modal name="feedback-modal" class="w-full" background-blur>
         <form wire:submit="save" class="space-y-6">
             <flux:heading size="lg">{{ __('Feedback') }}</flux:heading>
 
             <flux:radio.group wire:model="type" variant="segmented" class="w-full">
-                <flux:radio icon="bug-ant" value="bug" :label="\App\FeedbackType::BUG->label()" class="cursor-pointer" />
-                <flux:radio icon="sparkles" value="feature" :label="\App\FeedbackType::FEATURE->label()" class="cursor-pointer" />
-                <flux:radio icon="viewfinder-circle" value="qol" :label="\App\FeedbackType::QOL->label()" class="cursor-pointer" />
+                <flux:radio value="bug" :label="\App\FeedbackType::BUG->label()" class="cursor-pointer" />
+                <flux:radio value="security" :label="\App\FeedbackType::SECURITY->label()" class="cursor-pointer" />
+                <flux:radio value="feature" :label="\App\FeedbackType::FEATURE->label()" class="cursor-pointer" />
+                <flux:radio value="qol" :label="\App\FeedbackType::QOL->label()" class="cursor-pointer" />
             </flux:radio.group>
 
             <flux:field>

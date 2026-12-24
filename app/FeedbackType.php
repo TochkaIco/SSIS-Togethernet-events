@@ -7,6 +7,7 @@ namespace App;
 enum FeedbackType: string
 {
     case BUG = 'bug';
+    case SECURITY = 'security';
     case FEATURE = 'feature';
     case QOL = 'qol';
 
@@ -14,6 +15,7 @@ enum FeedbackType: string
     {
         return match ($this) {
             self::BUG => __('Bug'),
+            self::SECURITY => __('Security'),
             self::FEATURE => __('Feature'),
             self::QOL => __('QOL'),
         };
